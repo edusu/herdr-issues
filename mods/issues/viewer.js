@@ -464,9 +464,9 @@ export class Viewer {
   }
 
   render(cx) {
-    const t = theme(), i = this.issue;
+    const t = theme(), i = this.issue, back = (_e, cx) => this.back(cx);
     const bar = h_flex().h(SIZE.button).gap(8).items_center()
-      .when(this.history.length > 0, (e) => e.child(this.button("issue-back", "Back", t, (_e, cx) => this.back(cx), { glyph: "back" })))
+      .when(this.history.length > 0, (e) => e.child(this.button("issue-back", "Back", t, back, { glyph: "back" })))
       .child(div().text_size(TEXT.body).text_color(t.muted).child(i?.url.includes("/pull/") ? `${this.repo} · pull request` : this.repo))
       .child(div().flex_1().min_w(0).text_size(TEXT.small).text_color(t.ansi1).truncate().child(i && this.error ? this.error : ""))
       .when(this.loading || Boolean(this.busy), (e) => e.child(h_flex().gap(6).items_center().text_size(TEXT.small).text_color(t.muted)
@@ -481,6 +481,7 @@ export class Viewer {
       .when(Boolean(i), (e) => e.child(this.button("issue-github", "Open on GitHub", t, () => openUrl(i.url), { glyph: "external" })))
       .child(this.button("issue-close", "", t, () => closeOverlay(this.overlay), { glyph: "close" }));
     if (!i) return v_flex().id("issue").size_full().bg(t.background).text_color(t.foreground).text_size(TEXT.large).px(32).pt(16).gap(20)
+      .on_mouse_down("back", back)
       .child(bar)
       .child(this.loading ? div().text_color(t.muted).child(`Loading #${this.number}…`) : div().text_color(t.ansi1).child(this.error ?? ""));
 
@@ -488,6 +489,7 @@ export class Viewer {
     const [state, color, glyph] = i.state === "OPEN" ? ["Open", GITHUB.open, "issue"] : i.state === "MERGED" ? ["Merged", GITHUB.done, "pull"]
       : i.stateReason === "NOT_PLANNED" ? ["Closed", GITHUB.skipped, "skipped"] : ["Closed", GITHUB.done, "done"];
     return v_flex().id("issue").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(TEXT.large)
+      .on_mouse_down("back", back)
       .on_size_change((size, cx) => { if (size.width !== this.width) { this.width = size.width; cx.notify(); } })
       .child(v_flex().flex_none().px(32).pt(14).pb(18).gap(14).border_b(1).border_color(t.border)
         .child(bar)

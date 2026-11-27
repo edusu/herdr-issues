@@ -1,6 +1,6 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { spaces, panes, focused, exec, hc, run, layout, theme, openOverlay, closeOverlay, notify, props, appHome, shared, setShared, readTextFile } from "herdr";
+import { spaces, panes, focused, exec, hc, run, layout, window, theme, openOverlay, closeOverlay, notify, props, appHome, shared, setShared, readTextFile } from "herdr";
 import * as fs from "fs/promises";
 import { Viewer, Sender, Starter, Creator, FIELDS, copyMenu, agentOf, agentName, sendToAgent, showIssue } from "./viewer.js";
 import { icons, icon } from "./icons.js";
@@ -100,12 +100,12 @@ export default class Issues extends View {
     this.input.on("blur", (_e, cx) => { this.typing = false; cx.notify(); });
     cx.spawn(async (cx) => { await icons(); this.icons = true; cx.notify(); });
     this.refresh(cx);
-    cx.timer.every(SYNC, (cx) => { if (!hidden()) this.refresh(cx); });
+    cx.timer.every(SYNC, (cx) => { if (!hidden() && window()?.visible !== false) this.refresh(cx); });
     // Off with mod.json's settings.mentions: false (Better Config); saving mod.json reloads the mod.
     raw.then((raw) => {
       this.root = worktreesRoot(raw);
       if (!(this.mentions = mentionsOn(raw))) return;
-      cx.timer.every(SCAN, (cx) => { if (!hidden()) this.scan(cx); });
+      cx.timer.every(SCAN, (cx) => { if (!hidden() && window()?.visible !== false) this.scan(cx); });
     });
   }
 
